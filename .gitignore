@@ -1,0 +1,38 @@
+# Node.js
+node_modules/
+
+# Python
+*.pyc
+__pycache__/
+.venv/
+
+# Docker
+.dockerenv
+
+# Logs
+*.log
+logs/
+
+# Environment variables
+.env
+
+# Build artifacts
+dist/
+build/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# JetBrains IDE
+.idea/
+*.iml
+
+# VSCode
+.vscode/
+
+# Packages
+package-lock.json
+
+# Yarn
+yarn.lock

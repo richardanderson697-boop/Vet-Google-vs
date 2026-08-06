@@ -1,0 +1,8 @@
+{
+  "name": "Veterinary Clinic Platform",
+  "description": "Comprehensive platform for veterinary clinics managing patients, appointments, medical records, and billing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

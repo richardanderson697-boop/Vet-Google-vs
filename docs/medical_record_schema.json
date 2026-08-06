@@ -1,0 +1,9 @@
+{
+  "pet_id": "uuid-12345",
+  "vet_id": "uuid-67890",
+  "timestamp": "2026-01-26T13:51:11Z",
+  [span_33](start_span)"clinical_notes": "EnCrYpTeD_StRiNg...", // AES-256 Encrypted[span_33](end_span)
+  [span_34](start_span)"diagnosis": "EnCrYpTeD_StRiNg...",      // AES-256 Encrypted[span_34](end_span)
+  [span_35](start_span)"treatment_plan": "EnCrYpTeD_StRiNg...", // AES-256 Encrypted[span_35](end_span)
+  [span_36](start_span)[span_37](start_span)"is_shared_with_owner": true             // Controls owner portal visibility[span_36](end_span)[span_37](end_span)
+}
