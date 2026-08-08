@@ -8,9 +8,11 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 
 interface MFAVerificationFormProps {
   email: string;
+  mfaSessionToken?: string;
+  onBack?: () => void;
 }
 
-export function MFAVerificationForm({ email }: MFAVerificationFormProps) {
+export function MFAVerificationForm({ email, mfaSessionToken, onBack }: MFAVerificationFormProps) {
   const navigate = useNavigate();
   const verifyMFA = useAuthStore((state) => state.verifyMFA);
   const [token, setToken] = useState('123456');
@@ -23,10 +25,10 @@ export function MFAVerificationForm({ email }: MFAVerificationFormProps) {
     setIsSubmitting(true);
 
     try {
-      await verifyMFA(email, token);
+      await verifyMFA(email, token, mfaSessionToken);
       navigate('/dashboard');
     } catch (err: any) {
-      setError('Invalid verification code. Please try again.');
+      setError(err.response?.data?.message || 'Invalid verification code. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -40,7 +42,7 @@ export function MFAVerificationForm({ email }: MFAVerificationFormProps) {
             Two-Factor Authentication
           </CardTitle>
           <p className="text-center text-sm text-muted-foreground">
-            A security code was sent to {email}
+            Security verification code sent to <span className="font-semibold text-slate-800">{email}</span>
           </p>
         </CardHeader>
         <CardContent>
@@ -52,7 +54,7 @@ export function MFAVerificationForm({ email }: MFAVerificationFormProps) {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium mb-2 text-center">
+              <label className="block text-sm font-medium mb-2 text-center text-slate-700">
                 Enter 6-digit verification code
               </label>
               <Input
@@ -64,14 +66,24 @@ export function MFAVerificationForm({ email }: MFAVerificationFormProps) {
                 className="text-center text-2xl tracking-widest font-mono h-12"
                 autoFocus
               />
+              <p className="text-[11px] text-center text-slate-500 mt-2 bg-slate-100 p-2 rounded">
+                💡 Demo MFA Code: <code className="font-bold text-blue-600 font-mono">123456</code>
+              </p>
             </div>
 
-            <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700" disabled={isSubmitting || token.length !== 6}>
+            <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 font-medium" disabled={isSubmitting || token.length !== 6}>
               {isSubmitting ? 'Verifying...' : 'Verify & Continue'}
             </Button>
+
+            {onBack && (
+              <Button type="button" variant="outline" onClick={onBack} className="w-full text-slate-600">
+                Back to Sign In
+              </Button>
+            )}
           </form>
         </CardContent>
       </Card>
     </div>
   );
 }
+

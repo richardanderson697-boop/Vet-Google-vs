@@ -8,7 +8,8 @@ interface LoginCredentials {
 
 interface MFAVerification {
   email: string;
-  token: string;
+  code: string;
+  mfaSessionToken?: string;
 }
 
 interface RegisterData {
@@ -20,11 +21,23 @@ interface RegisterData {
 }
 
 export const authService = {
-  async login(credentials: LoginCredentials): Promise<{ user: User; tokens: AuthTokens; requiresMFA: boolean }> {
+  async login(credentials: LoginCredentials): Promise<{ 
+    user: User; 
+    tokens: AuthTokens; 
+    requiresMFA: boolean; 
+    mfaSessionToken?: string; 
+    email?: string 
+  }> {
     const response = await apiClient.post<any>('/auth/login', credentials);
     
     if (response.requiresMFA) {
-      return { requiresMFA: true, user: null as any, tokens: null as any };
+      return {
+        requiresMFA: true,
+        mfaSessionToken: response.mfaSessionToken,
+        email: response.email,
+        user: null as any,
+        tokens: null as any,
+      };
     }
 
     if (response.tokens) {
@@ -63,6 +76,18 @@ export const authService = {
     return response;
   },
 
+  async forgotPassword(email: string): Promise<{ success: boolean; resetToken?: string; message: string }> {
+    return apiClient.post('/auth/forgot-password', { email });
+  },
+
+  async resetPassword(data: { email: string; resetToken: string; newPassword: string }): Promise<{ success: boolean; message: string }> {
+    return apiClient.post('/auth/reset-password', data);
+  },
+
+  async changePassword(data: { email: string; currentPassword: string; newPassword: string }): Promise<{ success: boolean; message: string }> {
+    return apiClient.post('/auth/change-password', data);
+  },
+
   async logout(): Promise<void> {
     try {
       await apiClient.post('/auth/logout');
@@ -71,11 +96,17 @@ export const authService = {
     }
     apiClient.logout();
     localStorage.removeItem('user');
+    localStorage.setItem('has_logged_out', 'true');
   },
 
   getCurrentUser(): User | null {
     const userJson = localStorage.getItem('user');
-    return userJson ? JSON.parse(userJson) : null;
+    if (!userJson) return null;
+    try {
+      return JSON.parse(userJson);
+    } catch (e) {
+      return null;
+    }
   },
 
   async setupMFA(): Promise<{ secret: string; qrCodeUri: string }> {
@@ -86,3 +117,4 @@ export const authService = {
     return apiClient.post('/auth/mfa/enable', { token });
   },
 };
+

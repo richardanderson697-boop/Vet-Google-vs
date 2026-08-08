@@ -42,7 +42,10 @@ export function MedicalRecordForm({ petId, onSuccess }: MedicalRecordFormProps) 
 
   const createRecordMutation = useMutation({
     mutationFn: (data: MedicalRecordFormValues) => 
-      medicalRecordsService.createRecord(petId, data),
+      medicalRecordsService.createRecord(petId, {
+        ...data,
+        visitDate: data.visitDate ? (typeof data.visitDate === 'string' ? data.visitDate : data.visitDate.toISOString().split('T')[0]) : new Date().toISOString().split('T')[0],
+      } as any),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['medical-records', petId] });
       toast({
